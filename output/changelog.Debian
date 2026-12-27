@@ -1,0 +1,15 @@
+mise (FULL_VERSION) stable; urgency=low
+
+  ## 2026.12.20 (2026-12-27)
+
+  - Plugins let OpenCode, Pi, Codex, GitHub Copilot CLI and Cursor use a
+    project's tools and tasks.
+  - With experimental completions on, mise can load completion scripts that
+    ship with installed tools ([completions] in mise.toml).
+  - Deferred pruning after "mise upgrade" no longer removes versions that are
+    still needed, being reinstalled, or used by a config mise can't read.
+  - Fixes for Nix locking (jdix 1.7.0), task daemons and task environments.
+  - The documentation site has been redesigned.
+
+  Older entries have been trimmed. The complete release notes live at
+  https://github.com/jdx/mise/releases

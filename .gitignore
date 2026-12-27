@@ -1,0 +1,20 @@
+# .deb Packages
+*.deb
+
+# Source packages
+*.dsc
+*.orig.tar.gz
+*.debian.tar.xz
+
+# Downloaded / extracted upstream release artifacts
+mise-v*-linux-*/
+mise-v*-linux-*.tar.gz
+SHASUMS256.txt
+/completions/
+/usr/
+/DEBIAN/
+/t/
+.mise_release_name
+
+.idea/*
+.DS_Store

@@ -1,0 +1,64 @@
+#!/usr/bin/make -f
+DEB_HOST_ARCH ?= $(shell dpkg-architecture -qDEB_HOST_ARCH)
+MISE_VERSION := $(shell dpkg-parsechangelog -S Version | sed 's/[-~].*//')
+
+# Same choice as build_debian.sh: upstream's glibc builds, glibc floor 2.18
+# on every arch (NEEDED: libc6's libraries and libgcc_s).
+MISE_DEPENDS := libc6 (>= 2.18), libgcc-s1
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+# Upstream tags carry a v prefix; each asset mise-v<ver>-linux-<arch>.tar.gz
+# holds mise/bin/mise and mise/man/man1/mise.1, and SHASUMS256.txt lists them.
+override_dh_auto_build:
+	@set -e; arch="$(DEB_HOST_ARCH)"; \
+	case "$$arch" in \
+		amd64) MISE_RELEASE="mise-v$(MISE_VERSION)-linux-x64" ;; \
+		arm64) MISE_RELEASE="mise-v$(MISE_VERSION)-linux-arm64" ;; \
+		armhf) MISE_RELEASE="mise-v$(MISE_VERSION)-linux-armv7" ;; \
+		*) echo "Unsupported architecture: $$arch"; exit 1 ;; \
+	esac; \
+	URL="https://github.com/jdx/mise/releases/download/v$(MISE_VERSION)"; \
+	echo "Downloading $$MISE_RELEASE..."; \
+	rm -rf "$$MISE_RELEASE" SHASUMS256.txt; \
+	wget -q "$$URL/$$MISE_RELEASE.tar.gz" "$$URL/SHASUMS256.txt"; \
+	grep -E "  (\./)?$$MISE_RELEASE\.tar\.gz$$" SHASUMS256.txt | sed 's#  \./#  #' | sha256sum -c --quiet -; \
+	mkdir -p "$$MISE_RELEASE"; \
+	tar -xzf "$$MISE_RELEASE.tar.gz" -C "$$MISE_RELEASE"; \
+	rm -f "$$MISE_RELEASE.tar.gz" SHASUMS256.txt; \
+	test -f "$$MISE_RELEASE/mise/bin/mise"; \
+	test -f "$$MISE_RELEASE/mise/man/man1/mise.1"; \
+	echo "$$MISE_RELEASE" > .mise_release_name
+
+# Same paths as upstream's .deb, except zsh: Debian's zsh searches
+# vendor-completions, not /usr/share/zsh/site-functions. The completions are
+# upstream's committed files from this source tree.
+override_dh_auto_install:
+	@set -e; MISE_RELEASE=$$(cat .mise_release_name); \
+	install -D -m 755 "$$MISE_RELEASE/mise/bin/mise" debian/mise/usr/bin/mise; \
+	install -D -m 644 debian/mise-self-update-instructions.toml debian/mise/usr/lib/mise/mise-self-update-instructions.toml; \
+	install -D -m 644 "$$MISE_RELEASE/mise/man/man1/mise.1" debian/mise/usr/share/man/man1/mise.1; \
+	install -D -m 644 completions/mise.bash debian/mise/usr/share/bash-completion/completions/mise; \
+	install -D -m 644 completions/_mise debian/mise/usr/share/zsh/vendor-completions/_mise; \
+	install -D -m 644 completions/mise.fish debian/mise/usr/share/fish/vendor_completions.d/mise.fish
+
+override_dh_auto_test:
+
+override_dh_auto_clean:
+	@if [ -f .mise_release_name ]; then \
+		MISE_RELEASE=$$(cat .mise_release_name); \
+		rm -rf "$$MISE_RELEASE" .mise_release_name || true; \
+	fi
+
+override_dh_gencontrol:
+	dh_gencontrol -- -Vmise:Depends="$(MISE_DEPENDS)"
+
+# Prebuilt upstream binary: keep it as shipped.
+override_dh_strip:
+
+override_dh_dwz:
+
+override_dh_shlibdeps:

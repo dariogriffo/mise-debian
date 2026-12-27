@@ -1,0 +1,22 @@
+Source: mise
+Section: devel
+Priority: optional
+Maintainer: Dario Griffo <dariogriffo@gmail.com>
+Homepage: https://mise.jdx.dev
+Package: mise
+Version: mise_VERSION-BUILD_VERSION~griffo
+Architecture: SUPPORTED_ARCHITECTURES
+Depends: MISE_DEPENDS
+Recommends: ca-certificates, git
+Description: dev tools, env vars and tasks in one CLI
+ mise (mise-en-place) manages the versions of your development tools (node,
+ python, go, java, terraform and hundreds more) per project, sets environment
+ variables per directory, and runs project tasks. It reads mise.toml and the
+ .tool-versions files of asdf, and activates the right versions when you cd
+ into a project ("mise activate bash|zsh|fish").
+ .
+ This package ships upstream's own release binary with its man page and bash,
+ zsh and fish completions. It uses the same package name and paths as
+ upstream's own apt repository, so it upgrades that package in place.
+ "mise self-update" is turned off the way upstream's .deb does it: updates
+ come through apt.
