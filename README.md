@@ -123,3 +123,4 @@ To update to a new version, just follow any of the installation methods above. T
 ## Disclaimer
 
 - This repo is not open for issues related to mise. This repo is only for _unofficial_ Debian packaging.
+
